@@ -1,0 +1,16 @@
+[Unit]
+Description=Bluetooth A2DP stutter guard (reconnect one headset on fault)
+Documentation=https://github.com/philix615/bt-audio-guard https://github.com/bluez/bluez/issues/2321
+After=graphical-session.target bluetooth.service
+# Only user-level bluetoothctl calls are made; no root required.
+
+[Service]
+Type=simple
+ExecStart=@EXEC@
+EnvironmentFile=-@ENVFILE@
+Restart=always
+RestartSec=10
+NoNewPrivileges=true
+
+[Install]
+WantedBy=default.target
