@@ -42,12 +42,17 @@ ENV_DIR="$PREFIX/.config/bt-audio-guard"
 ENV_FILE="$ENV_DIR/$NAME.env"
 TARGET_UNIT="$PREFIX/.config/systemd/user/$NAME.service"
 LOG_FILE="${XDG_STATE_HOME:-$HOME/.local/state}/bt-audio-guard.log"
+LOCK_FILE="${XDG_STATE_HOME:-$HOME/.local/state}/bt-audio-guard.lock"
+if [ "$NAME" != "bt-audio-guard" ]; then
+  LOG_FILE="${XDG_STATE_HOME:-$HOME/.local/state}/bt-audio-guard-$NAME.log"
+  LOCK_FILE="${XDG_STATE_HOME:-$HOME/.local/state}/bt-audio-guard-$NAME.lock"
+fi
 MANAGE_SYSTEMD=0
 [ "$PREFIX/.config/systemd/user" = "$HOME/.config/systemd/user" ] && MANAGE_SYSTEMD=1
 
 if [ "$YES" -ne 1 ]; then
   if [ "$PURGE" -eq 1 ]; then
-    read -r -p "Stop and remove $NAME, its config and the shared log (--purge)? [y/N] " ans
+    read -r -p "Stop and remove $NAME, its config, log and lock (--purge)? [y/N] " ans
   else
     read -r -p "Stop and remove the $NAME service? [y/N] " ans
   fi
@@ -72,14 +77,8 @@ if [ "$PURGE" -eq 1 ]; then
   if [ -f "$TARGET_SCRIPT" ]; then rm -f "$TARGET_SCRIPT"; echo "removed $TARGET_SCRIPT"; fi
   if [ -f "$ENV_FILE" ]; then rm -f "$ENV_FILE"; echo "removed $ENV_FILE"; fi
   rmdir "$ENV_DIR" 2>/dev/null || true
-  # Only delete the log when no other instance is still installed.
-  shopt -s nullglob
-  others=("$HOME"/.config/systemd/user/bt-audio-guard*.service)
-  if [ "${#others[@]}" -eq 0 ] && [ -f "$LOG_FILE" ]; then
-    rm -f "$LOG_FILE"; echo "removed $LOG_FILE"
-  elif [ -f "$LOG_FILE" ]; then
-    echo "kept $LOG_FILE (other bt-audio-guard* units still installed)"
-  fi
+  if [ -f "$LOG_FILE" ]; then rm -f "$LOG_FILE"; echo "removed $LOG_FILE"; fi
+  if [ -f "$LOCK_FILE" ]; then rm -f "$LOCK_FILE"; echo "removed $LOCK_FILE"; fi
 else
   echo "kept: $ENV_DIR, $TARGET_SCRIPT, $LOG_FILE  (use --purge to delete)"
 fi

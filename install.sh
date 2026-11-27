@@ -123,6 +123,16 @@ ENV_FILE="$CONF_DIR/$NAME.env"
 MANAGE_SYSTEMD=0
 [ "$UNIT_DIR" = "$HOME/.config/systemd/user" ] && MANAGE_SYSTEMD=1
 
+# Per-instance log/lock so a second --name can run alongside the first.
+STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}"
+if [ "$NAME" = "bt-audio-guard" ]; then
+  LOG_PATH="$STATE_DIR/bt-audio-guard.log"
+  LOCK_PATH="$STATE_DIR/bt-audio-guard.lock"
+else
+  LOG_PATH="$STATE_DIR/bt-audio-guard-$NAME.log"
+  LOCK_PATH="$STATE_DIR/bt-audio-guard-$NAME.lock"
+fi
+
 mkdir -p "$BIN_DIR" "$CONF_DIR" "$UNIT_DIR"
 
 # ---------- existing install ----------
@@ -153,6 +163,8 @@ BT_GUARD_LOOKBACK=$LOOKBACK
 BT_GUARD_STRIKES=$STRIKES
 BT_GUARD_COOLDOWN=$COOLDOWN
 BT_GUARD_DRY_RUN=$DRY_RUN
+BT_GUARD_LOG=$LOG_PATH
+BT_GUARD_LOCK=$LOCK_PATH
 # Optional escalation (driver rebind; disruptive, off by default):
 # BT_GUARD_ESCALATE=1
 # BT_GUARD_ESCALATE_AFTER=3
@@ -194,5 +206,5 @@ fi
 echo
 echo "Next steps:"
 echo "  ( set -a; . $ENV_FILE; set +a; $TARGET_SCRIPT --status )   # config-aware status"
-echo "  tail -f \${XDG_STATE_HOME:-\$HOME/.local/state}/bt-audio-guard.log"
+echo "  tail -f $LOG_PATH"
 [ "$MANAGE_SYSTEMD" -eq 1 ] && echo "  systemctl --user restart $NAME     # after editing $ENV_FILE"

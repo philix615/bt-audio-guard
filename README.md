@@ -185,6 +185,8 @@ All settings are environment variables. `install.sh` writes them to `~/.config/b
 | `BT_GUARD_ESCALATE` | `0` | `1` = after repeated failures, run `BT_GUARD_REBIND_CMD` |
 | `BT_GUARD_ESCALATE_AFTER` | `3` | Failed reconnects before escalation |
 | `BT_GUARD_REBIND_CMD` | `/usr/local/bin/bt-rebind.sh` | Rebind helper, must be executable and passwordless-sudo-able |
+| `BT_GUARD_LOG` | `$XDG_STATE_HOME/bt-audio-guard.log` | Log path; `install.sh` gives each `--name` its own |
+| `BT_GUARD_LOCK` | `$XDG_STATE_HOME/bt-audio-guard.lock` | Single-instance lock path; must differ per instance, otherwise the second one exits immediately |
 
 ⚠️ Escalation (driver rebind) **drops every Bluetooth device for a few seconds**. It is off by default for a reason. With the BlueZ bug, escalation should never be needed — if you find yourself enabling it, you are probably looking at a different problem (see *Known limitations*).
 

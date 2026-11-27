@@ -37,8 +37,8 @@ ESCALATE_AFTER="${BT_GUARD_ESCALATE_AFTER:-3}"
 REBIND_CMD="${BT_GUARD_REBIND_CMD:-/usr/local/bin/bt-rebind.sh}"
 
 STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}"
-LOG="$STATE_DIR/bt-audio-guard.log"
-LOCK="$STATE_DIR/bt-audio-guard.lock"
+LOG="${BT_GUARD_LOG:-$STATE_DIR/bt-audio-guard.log}"
+LOCK="${BT_GUARD_LOCK:-$STATE_DIR/bt-audio-guard.lock}"
 
 mkdir -p "$STATE_DIR"
 
