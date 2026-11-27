@@ -241,6 +241,28 @@ systemctl --user daemon-reload
 - **Does not help** if the A2DP profile is entirely missing (`profile connect failed: Device or resource busy`) — that is a different 5.87 regression (#2321) and needs a BlueZ upgrade.
 - **Not tested against a bluez ≥ 5.88 host.** There the guard should simply stay silent (no fault logs), but it has not been run long-term there.
 - It cannot fix *hardware* problems (dying battery, antenna, 2.4 GHz congestion). Those look different in the logs and are out of scope.
+- **Post-5.88 stutter is invisible to this guard.** With the upstream bug fixed, the three fault signatures stop appearing, so the guard goes quiet even if audio still stutters for another reason (codec, link scheduling, coexistence). A connect-triggered reconnect — relink a few seconds after the headset connects — is a different approach and is not part of this repository.
+
+## Verification
+
+Checked against a fresh clone (not the development tree) on CachyOS with systemd 257, 2026-11-27:
+
+| Check | Result |
+|---|---|
+| `bash -n` on all three scripts | pass |
+| `--help`, `--list-devices`, invalid MAC rejected | pass |
+| Install into a non-default prefix: env + unit generated, placeholders substituted | pass |
+| `--status`, `--once`, `--dry-run` loop | pass |
+| Real systemd install with `--name` alongside an existing default instance | pass (per-instance log/lock) |
+| `uninstall.sh --purge` leaves no files behind | pass |
+| `systemd-analyze verify` on the generated unit | pass (only the expected "ExecStart missing on this host" note) |
+| Repository tree and full commit history free of personal identifiers | pass |
+
+What the above does **not** cover:
+
+- **A first install under the default unit name on a machine that already runs one.** The test host's default name was occupied, so the equivalent path was exercised with `--name` and a separate prefix.
+- **End-to-end fault triggering.** No synthetic A2DP fault was injected: `--once` and `--dry-run` prove the plumbing and log parsing, not a real heal on demand. The action itself (host-side disconnect + connect) has been exercised in daily use, but not automated inside this test run.
+- **Other adapters, headsets and distributions** — see *Tested environment*.
 
 ---
 
